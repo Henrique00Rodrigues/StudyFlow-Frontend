@@ -176,7 +176,7 @@ export default function Dashboard() {
       )}
 
       <div className="d-flex flex-column">
-        <div className="text-primary">v0.0.0</div>
+        <div className="text-primary">v1.0.0</div>
         <div className="text-primary ms-5 mt-5 fs-7 fw-semibold">
           Data atual:{" "}
           <span className="text-white fs-7">
