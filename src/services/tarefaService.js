@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+import { API_URL } from "./api";
 
 export async function listarTarefas() {
   const response = await fetch(`${API_URL}/tarefas`, {

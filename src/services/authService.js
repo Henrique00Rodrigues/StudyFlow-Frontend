@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+import { API_URL } from "./api";
 
 export async function signup(apelido, email, senha) {
   const response = await fetch(`${API_URL}/auth/signup`, {

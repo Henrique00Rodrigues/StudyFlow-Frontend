@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+import { API_URL } from "./api";
 
 export async function buscarDadosUsuario() {
   const response = await fetch(`${API_URL}/usuarios/me`, {
@@ -66,19 +66,20 @@ export async function atualizarFotoPerfil(arquivo) {
 
   formData.append("fotoPerfil", arquivo);
 
-  const response = await fetch(
-    "http://localhost:3000/api/usuarios/foto-perfil",
-    {
-      method: "PATCH",
-      credentials: "include",
-      body: formData,
-    },
-  );
+  const response = await fetch(`${API_URL}/usuarios/foto-perfil`, {
+    method: "PATCH",
+    credentials: "include",
+    body: formData,
+  });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data.mensagem || "Erro ao atualizar foto de perfil.");
+    if (response.status === 413) {
+      throw new Error("Imagem muito grande.");
+    }
+
+    throw new Error(data?.mensagem || "Erro ao atualizar foto de perfil.");
   }
 
   return data;

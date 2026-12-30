@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import CardLogOut from "./CardLogOut";
 import CardExcluirConta from "./CardExcluirConta";
 
+import { obterUrlFotoPerfil } from "../services/api";
+
 import {
   buscarDadosUsuario,
   atualizarUsuario,
@@ -31,22 +33,39 @@ export default function CardPerfil({
   function SelecionarFoto(ev) {
     const arquivo = ev.target.files[0];
 
-    if (arquivo) {
-      setArquivoFotoPerfil(arquivo);
-
-      const urlFoto = URL.createObjectURL(arquivo);
-      setFotoPerfil(urlFoto);
+    if (!arquivo) {
+      return;
     }
+
+    setErro("");
+
+    if (arquivo.size > 2 * 1024 * 1024) {
+      setErro("Imagem muito grande.");
+
+      setArquivoFotoPerfil(null);
+      setFotoPerfil(null);
+
+      ev.target.value = "";
+
+      return;
+    }
+
+    setArquivoFotoPerfil(arquivo);
+
+    const urlFoto = URL.createObjectURL(arquivo);
+    setFotoPerfil(urlFoto);
   }
 
   async function SalvarAlteracoes() {
     try {
       setErro("");
 
-      const usuarioAtualizado = await atualizarUsuario(usuario.apelido);
+      let usuarioAtualizado = await atualizarUsuario(usuario.apelido);
 
       if (arquivoFotoPerfil) {
-        await atualizarFotoPerfil(arquivoFotoPerfil);
+        const resultado = await atualizarFotoPerfil(arquivoFotoPerfil);
+
+        usuarioAtualizado = resultado.usuario;
       }
 
       setUsuario(usuarioAtualizado);
@@ -67,10 +86,6 @@ export default function CardPerfil({
         const dadosUsuario = await buscarDadosUsuario();
 
         setUsuario(dadosUsuario);
-
-        if (dadosUsuario.fotoPerfilUrl) {
-          setFotoPerfil(`http://localhost:3000${dadosUsuario.fotoPerfilUrl}`);
-        }
       } catch (error) {
         setErro(error.message);
       }
@@ -78,6 +93,14 @@ export default function CardPerfil({
 
     carregarDadosUsuario();
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (fotoPerfil) {
+        URL.revokeObjectURL(fotoPerfil);
+      }
+    };
+  }, [fotoPerfil]);
 
   return createPortal(
     <>
@@ -93,7 +116,11 @@ export default function CardPerfil({
 
         <div className="d-flex flex-column align-items-center">
           <img
-            src={fotoPerfil || "https://placehold.co/150x150"}
+            src={
+              fotoPerfil ||
+              obterUrlFotoPerfil(usuario?.fotoPerfilUrl) ||
+              "https://placehold.co/150x150"
+            }
             alt="Foto de perfil"
             className="rounded-circle border border-3 border-info mb-4"
             style={{
